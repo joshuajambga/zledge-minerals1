@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zledge Minerals | Buy & Sell Mining Claims</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #f8f9fb;
+            --surface: #ffffff;
+            --gold: #b8860b;
+            --gold-light: #fdf2d1;
+            --gold-dark: #8b6508;
+            --blue: #1e3a5f;
+            --blue-light: #e8f0f8;
+            --grey-900: #1a1a2e;
+            --grey-700: #3d3d5c;
+            --grey-500: #6b6b80;
+            --grey-300: #c5c5d2;
+            --grey-100: #f0f0f5;
+            --green: #0d7c4b;
+            --green-bg: #d4f5e6;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+            --shadow-lg: 0 16px 40px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--grey-900);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ========== TOP BAR ========== */
+        .top-bar {
+            background: var(--blue);
+            color: #fff;
+            text-align: center;
+            padding: 8px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .top-bar span { color: var(--gold-light); }
+
+        /* ========== NAV ========== */
+        .nav {
+            background: var(--surface);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1100px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            border-radius: 0 0 var(--radius) var(--radius);
+            position: sticky;
+            top: 32px;
+            z-index: 15;
+        }
+
+        .nav-logo {
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: var(--blue);
+        }
+
+        .nav-logo span { color: var(--gold); }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--grey-700);
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: color 0.15s;
+        }
+
+        .nav-links a:hover { color: var(--gold-dark); }
+
+        .nav-cta {
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .nav-cta:active { transform: scale(0.96); }
+
+        /* ========== HERO ========== */
+        .hero {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--gold-light);
+            color: var(--gold-dark);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 6px 16px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            color: var(--grey-900);
+        }
+
+        .hero h1 span { color: var(--gold); }
+
+        .hero p {
+            font-size: 1.05rem;
+            color: var(--grey-500);
+            max-width: 600px;
+            margin: 0 auto 24px;
+            line-height: 1.5;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(184,134,11,0.3);
+            transition: all 0.15s;
+        }
+
+        .btn-primary:active { transform: scale(0.96); }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--blue);
+            border: 2px solid var(--blue-light);
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .btn-secondary:active { transform: scale(0.96); }
+
+        /* ========== SEARCH BAR ========== */
+        .search-section {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .search-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-card select, .search-card input {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 14px;
+            border: 2px solid var(--grey-300);
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+            background: var(--grey-100);
+            outline: none;
+            color: var(--grey-900);
+            transition: border 0.15s;
+        }
+
+        .search-card select:focus, .search-card input:focus {
+            border-color: var(--gold);
+            background: #fff;
+        }
+
+        .search-btn {
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .search-btn:active { transform: scale(0.96); }
+
+        /* ========== STATS ========== */
+        .stats {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 140px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--blue);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+        }
+
+        /* ========== HOW IT WORKS ========== */
+        .how-section {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .how-section h2 {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 24px;
+            color: var(--grey-900);
+        }
+
+        .steps {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .step-card {
+            flex: 1;
+            min-width: 220px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px 18px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #fff;
+            font-weight: 900;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        .step-card h4 {
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--grey-900);
+        }
+
+        .step-card p {
+            font-size: 0.82rem;
+            color: var(--grey-500);
+            line-height: 1.4;
+        }
+
+        /* ========== FEATURED LISTINGS ========== */
+        .listings-section {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .listings-section h2 {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 24px;
+        }
+
+        .listings-grid {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .listing-card {
+            flex: 1;
+            min-width: 260px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .listing-card:active { transform: scale(0.98); }
+
+        .listing-image {
+            height: 160px;
+            background: linear-gradient(135deg, var(--blue-light), var(--gold-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .listing-body {
+            padding: 16px;
+        }
+
+        .listing-badge {
+            display: inline-block;
+            background: var(--green-bg);
+            color: var(--green);
+            font-weight: 700;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .listing-body h4 {
+            font-weight: 800;
+            margin-bottom: 4px;
+            color: var(--grey-900);
+        }
+
+        .listing-location {
+            font-size: 0.78rem;
+            color: var(--grey-500);
+            margin-bottom: 8px;
+        }
+
+        .listing-price {
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--blue);
+        }
+
+        /* ========== TRUST ========== */
+        .trust-section {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .trust-section h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .trust-grid {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .trust-card {
+            flex: 1;
+            min-width: 200px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .trust-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .trust-card h4 {
+            font-weight: 800;
+            margin-bottom: 4px;
+            color: var(--grey-900);
+            font-size: 0.9rem;
+        }
+
+        .trust-card p {
+            font-size: 0.78rem;
+            color: var(--grey-500);
+            line-height: 1.4;
+        }
+
+        /* ========== CTA ========== */
+        .cta-section {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: center;
+            background: var(--blue);
+            border-radius: var(--radius);
+            padding: 40px 24px;
+            color: #fff;
+        }
+
+        .cta-section h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .cta-section p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            margin-bottom: 20px;
+        }
+
+        .cta-section .btn-primary {
+            background: var(--gold);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .cta-section .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.4);
+            margin-left: 10px;
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            background: var(--grey-900);
+            color: #fff;
+            text-align: center;
+            padding: 24px 20px;
+            font-size: 0.78rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .footer .credit { color: var(--gold-light); font-weight: 700; }
+        .footer .copyright { color: var(--grey-500); }
+
+        /* ========== MOBILE MENU ========== */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--grey-700);
+        }
+
+        @media (max-width: 700px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero h1 { font-size: 1.6rem; }
+            .search-card { flex-direction: column; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+        }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            width: 90%;
+            max-width: 440px;
+            border-radius: var(--radius);
+            padding: 28px 22px;
+            text-align: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal h3 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            color: var(--grey-900);
+        }
+
+        .modal p {
+            font-size: 0.88rem;
+            color: var(--grey-500);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal .input-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .modal .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+
+        .modal .input-group input, .modal .input-group select, .modal .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--grey-300);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: var(--grey-100);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .modal .input-group textarea { resize: vertical; min-height: 80px; }
+
+        .modal .btn-primary {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .modal .btn-close {
+            background: var(--grey-100);
+            color: var(--grey-700);
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        🏆 Trusted Mining Marketplace — <span>Verified Claims Only</span>
+    </div>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <div class="nav-logo">ZLEDGE<span>MINERALS</span></div>
+        <button class="mobile-menu-btn" onclick="alert('Menu: Home | Listings | How It Works | Contact')">☰</button>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#listings">Listings</a>
+            <a href="#how">How It Works</a>
+            <a href="#trust">Trust</a>
+            <a href="#" class="nav-cta" onclick="openContactModal()">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-badge">Zimbabwe's Trusted Mining Marketplace</div>
+        <h1>Connect with <span>Verified Mining Claims</span> & Serious Investors</h1>
+        <p>Zledge Minerals bridges the gap between mine owners and qualified buyers. Every listing is verified. Every transaction is secure. You focus on the deal — we handle the rest.</p>
+        <div class="hero-buttons">
+            <a href="#" class="btn-primary" onclick="openSellerModal()">🏔️ List Your Mine</a>
+            <a href="#" class="btn-secondary" onclick="openBuyerModal()">💎 Find Investments</a>
+        </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="search-section">
+        <div class="search-card">
+            <select>
+                <option value="">Mineral Type</option>
+                <option>Gold</option>
+                <option>Chrome</option>
+                <option>Lithium</option>
+                <option>Diamond</option>
+                <option>Platinum</option>
+                <option>Coal</option>
+                <option>Copper</option>
+                <option>Other</option>
+            </select>
+            <select>
+                <option value="">Location</option>
+                <option>Midlands</option>
+                <option>Mashonaland West</option>
+                <option>Mashonaland East</option>
+                <option>Matabeleland</option>
+                <option>Manicaland</option>
+                <option>Masvingo</option>
+            </select>
+            <select>
+                <option value="">Price Range</option>
+                <option>Under $50,000</option>
+                <option>$50,000 - $200,000</option>
+                <option>$200,000 - $500,000</option>
+                <option>$500,000+</option>
+            </select>
+            <button class="search-btn">🔍 Search</button>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-number">150+</div>
+            <div class="stat-label">Verified Claims</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">$12M+</div>
+            <div class="stat-label">In Facilitated Deals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">300+</div>
+            <div class="stat-label">Registered Investors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">3%</div>
+            <div class="stat-label">Commission Only on Success</div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section" id="how">
+        <h2>How Zledge Minerals Works</h2>
+        <div class="steps">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h4>List or Browse</h4>
+                <p>Mine owners list their verified claims. Investors browse by mineral, location, and price.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h4>Connect & Verify</h4>
+                <p>We verify every claim — licenses, geological surveys, and ownership documents.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h4>Close the Deal</h4>
+                <p>We facilitate the transaction securely. You pay commission only when the deal closes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED LISTINGS -->
+    <section class="listings-section" id="listings">
+        <h2>🏆 Featured Mining Claims</h2>
+        <div class="listings-grid">
+            <div class="listing-card" onclick="openBuyerModal()">
+                <div class="listing-image">⛏️</div>
+                <div class="listing-body">
+                    <div class="listing-badge">Verified</div>
+                    <h4>Gold Claim — Midlands</h4>
+                    <div class="listing-location">📍 Kwekwe Region · 25 Hectares</div>
+                    <div class="listing-price">$180,000</div>
+                </div>
+            </div>
+            <div class="listing-card" onclick="openBuyerModal()">
+                <div class="listing-image">💎</div>
+                <div class="listing-body">
+                    <div class="listing-badge">Verified</div>
+                    <h4>Lithium Deposit — Masvingo</h4>
+                    <div class="listing-location">📍 Bikita Area · 40 Hectares</div>
+                    <div class="listing-price">$450,000</div>
+                </div>
+            </div>
+            <div class="listing-card" onclick="openBuyerModal()">
+                <div class="listing-image">🪨</div>
+                <div class="listing-body">
+                    <div class="listing-badge">New</div>
+                    <h4>Chrome Claim — Midlands</h4>
+                    <div class="listing-location">📍 Shurugwi · 15 Hectares</div>
+                    <div class="listing-price">$95,000</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST -->
+    <section class="trust-section" id="trust">
+        <h2>🛡️ Why Trust Zledge Minerals?</h2>
+        <div class="trust-grid">
+            <div class="trust-card">
+                <div class="trust-icon">📋</div>
+                <h4>Verified Claims</h4>
+                <p>Every listing undergoes document verification before publication.</p>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">🔒</div>
+                <h4>Secure Transactions</h4>
+                <p>We use escrow services to protect both buyer and seller funds.</p>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">⚖️</div>
+                <h4>Legal Support</h4>
+                <p>Access to vetted mining lawyers for due diligence and contracts.</p>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">💰</div>
+                <h4>No Sale, No Fee</h4>
+                <p>You pay commission only when a deal closes successfully.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Ready to Buy or Sell a Mining Claim?</h2>
+        <p>Join 300+ investors and mine owners already using Zledge Minerals.</p>
+        <a href="#" class="btn-primary" onclick="openContactModal()">Get Started Today</a>
+        <a href="#" class="btn-secondary" onclick="openBuyerModal()">Browse Listings</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <span class="credit">Made by Joshua Jambga</span>
+        <span class="copyright">© 2026 Zledge Minerals. All rights reserved.</span>
+        <span class="copyright">Connecting Mine Owners with Serious Investors</span>
+    </footer>
+
+    <!-- CONTACT MODAL -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal">
+            <h3>📞 Get Started</h3>
+            <p>Tell us what you're looking for and we'll connect you with the right opportunity.</p>
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" placeholder="Your name">
+            </div>
+            <div class="input-group">
+                <label>Phone or Email</label>
+                <input type="text" placeholder="How can we reach you?">
+            </div>
+            <div class="input-group">
+                <label>I am a...</label>
+                <select>
+                    <option>Mine Owner / Seller</option>
+                    <option>Investor / Buyer</option>
+                    <option>Agent / Broker</option>
+                    <option>Just Exploring</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Message (Optional)</label>
+                <textarea placeholder="What minerals or regions interest you?"></textarea>
+            </div>
+            <button class="btn-primary" onclick="alert('✅ Thank you! We will contact you within 24 hours.');closeAllModals();">Submit Inquiry</button>
+            <button class="btn-close" onclick="closeAllModals()">Close</button>
+        </div>
+    </div>
+
+    <!-- SELLER MODAL -->
+    <div class="modal-overlay" id="sellerModal">
+        <div class="modal">
+            <h3>🏔️ List Your Mining Claim</h3>
+            <p>Fill in your details and our verification team will contact you within 24 hours.</p>
+            <div class="input-group">
+                <label>Your Name</label>
+                <input type="text" placeholder="Full name">
+            </div>
+            <div class="input-group">
+                <label>Contact Number</label>
+                <input type="text" placeholder="WhatsApp or phone number">
+            </div>
+            <div class="input-group">
+                <label>Mineral Type</label>
+                <select>
+                    <option>Gold</option>
+                    <option>Chrome</option>
+                    <option>Lithium</option>
+                    <option>Diamond</option>
+                    <option>Platinum</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Asking Price (USD)</label>
+                <input type="number" placeholder="Estimated value">
+            </div>
+            <button class="btn-primary" onclick="alert('✅ Thank you! Our team will contact you to verify your claim.');closeAllModals();">Submit Listing</button>
+            <button class="btn-close" onclick="closeAllModals()">Close</button>
+        </div>
+    </div>
+
+    <!-- BUYER MODAL -->
+    <div class="modal-overlay" id="buyerModal">
+        <div class="modal">
+            <h3>💎 Find Investment Opportunities</h3>
+            <p>Tell us what you're looking for and we'll match you with verified claims.</p>
+            <div class="input-group">
+                <label>Your Name</label>
+                <input type="text" placeholder="Full name">
+            </div>
+            <div class="input-group">
+                <label>Contact</label>
+                <input type="text" placeholder="Phone or email">
+            </div>
+            <div class="input-group">
+                <label>Mineral Interest</label>
+                <select>
+                    <option>Gold</option>
+                    <option>Lithium</option>
+                    <option>Chrome</option>
+                    <option>Platinum</option>
+                    <option>Diamond</option>
+                    <option>Open to All</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Budget Range (USD)</label>
+                <select>
+                    <option>Under $50,000</option>
+                    <option>$50,000 - $200,000</option>
+                    <option>$200,000 - $500,000</option>
+                    <option>$500,000 - $1,000,000</option>
+                    <option>$1,000,000+</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="alert('✅ Thank you! We will send matched listings to your contact.');closeAllModals();">Get Matched</button>
+            <button class="btn-close" onclick="closeAllModals()">Close</button>
+        </div>
+    </div>
+
+<script>
+    function openContactModal() {
+        document.getElementById('contactModal').classList.add('active');
+    }
+
+    function openSellerModal() {
+        document.getElementById('sellerModal').classList.add('active');
+    }
+
+    function openBuyerModal() {
+        document.getElementById('buyerModal').classList.add('active');
+    }
+
+    function closeAllModals() {
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+
+    // Close modal when clicking outside
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) closeAllModals();
+        });
+    });
+</script>
+
+</body>
+</html>
